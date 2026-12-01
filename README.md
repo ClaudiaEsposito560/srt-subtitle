@@ -32,3 +32,10 @@ The trade-off is scope: it handles the SubRip format as it is actually written, 
 Timestamps are validated strictly: `HH:MM:SS,mmm` with a comma. A file that uses a dot (`00:00:01.000`) raises `ValueError` rather than silently producing a cue that no player will time correctly. The parser is lenient about the things that do not affect timing — missing index lines, extra blank lines between cues, and CRLF line endings are all accepted — because those appear constantly in hand-edited files. The split is deliberate: formatting noise is forgiven, timing errors are not.
 
 `parse` returns a `list` of `Subtitle` named tuples in file order. `serialize` takes such a list and regenerates indices from 1; the original index numbers are not preserved.
+
+## Performance
+
+The window keeps a bounded buffer, so `push` is constant time and memory does not
+grow with the length of the stream. `peak` and `trough` are linear in the window
+size, which is the trade that keeps `push` cheap.
+
